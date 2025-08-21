@@ -8,8 +8,6 @@ LeExtension is a fun Visual Studio Code extension that brings a little 8-bit spr
 - **Animated Reactions**: The sprite performs special animations whenever you use certain keyboard shortcuts in VS Code.
 - **Interactive and Fun**: Adds a playful, interactive element to your coding environment.
 
-![LeBron James Sprite Example](images/sheet_1.png)
-
 > Tip: Try out different keyboard shortcuts to see LeBron's animated reactions!
 
 ## Requirements
