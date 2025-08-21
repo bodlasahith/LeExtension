@@ -9,13 +9,91 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onCommand:leextension.showSprite"
+  ],
   "main": "./extension.js",
   "contributes": {
-    "commands": [{
-      "command": "leextension.helloWorld",
-      "title": "Hello World"
-    }]
+    "commands": [
+      {
+        "command": "leextension.helloWorld",
+        "title": "Hello World"
+      },
+      {
+        "command": "leextension.showSprite",
+        "title": "Show Sprite Animation"
+      },
+      {
+        "command": "leextension.triggerAnimation",
+        "title": "Trigger Animation and Toggle Terminal"
+      }
+    ],
+    "keybindings": [
+      {
+      "key": "ctrl+`",
+      "command": "leextension.triggerAnimationOne"
+      },
+      {
+      "key": "cmd+c",
+      "command": "leextension.triggerAnimationTwo",
+      "when": "isMac"
+      },
+      {
+      "key": "ctrl+c",
+      "command": "leextension.triggerAnimationTwo",
+      "when": "!isMac"
+      },
+      {
+      "key": "cmd+v",
+      "command": "leextension.triggerAnimationThree",
+      "when": "isMac"
+      },
+      {
+      "key": "ctrl+v",
+      "command": "leextension.triggerAnimationThree",
+      "when": "!isMac"
+      },
+      {
+      "key": "cmd+x",
+      "command": "leextension.triggerAnimationFour",
+      "when": "isMac"
+      },
+      {
+      "key": "ctrl+x",
+      "command": "leextension.triggerAnimationFour",
+      "when": "!isMac"
+      },
+      {
+      "key": "cmd+o",
+      "command": "leextension.triggerAnimationFive",
+      "when": "isMac"
+      },
+      {
+      "key": "ctrl+o",
+      "command": "leextension.triggerAnimationFive",
+      "when": "!isMac"
+      },
+      {
+      "key": "cmd+z",
+      "command": "leextension.triggerAnimationSix",
+      "when": "isMac"
+      },
+      {
+      "key": "ctrl+z",
+      "command": "leextension.triggerAnimationSix",
+      "when": "!isMac"
+      },
+      {
+      "key": "cmd+shift+z",
+      "command": "leextension.triggerAnimationSeven",
+      "when": "isMac"
+      },
+      {
+      "key": "ctrl+y",
+      "command": "leextension.triggerAnimationSeven",
+      "when": "!isMac"
+      }
+    ]
   },
   "scripts": {
     "lint": "eslint .",
