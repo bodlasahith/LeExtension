@@ -1,195 +1,184 @@
-// The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
 const vscode = require("vscode");
+const path = require("path");
+const crypto = require("crypto");
 
-// This method is called when your extension is activated
-// Your extension is activated the very first time the command is executed
+// Each sprite sheet is a grid of equally sized frames. The frame size is
+// computed from the image's real dimensions in the webview, so only the grid
+// shape lives here.
+const SHEETS = [
+  { file: "sheet_1.png", cols: 4, rows: 3 },
+  { file: "sheet_2.png", cols: 4, rows: 3 },
+  { file: "sheet_3.png", cols: 4, rows: 4 },
+];
+
+// Shortcut commands: each runs the normal VS Code action, then pokes the
+// sprite (if its panel is open). Keybindings live in package.json.
+const TRIGGERS = {
+  "leextension.triggerAnimationOne": "workbench.action.terminal.toggleTerminal",
+  "leextension.triggerAnimationTwo": "editor.action.clipboardCopyAction",
+  "leextension.triggerAnimationThree": "editor.action.clipboardPasteAction",
+  "leextension.triggerAnimationFour": "editor.action.clipboardCutAction",
+  "leextension.triggerAnimationFive": "workbench.action.files.openFile",
+  "leextension.triggerAnimationSix": "undo",
+  "leextension.triggerAnimationSeven": "redo",
+};
+
+/** @type {vscode.WebviewPanel | undefined} */
+let panel;
+
 function getWebviewContent(webview, extensionPath) {
-  // Use images/sheet_1.png and images/sheet_2.png
-  const sprite1 = webview.asWebviewUri(
-    vscode.Uri.file(path.join(extensionPath, "images", "sheet_1.png"))
-  );
-  const sprite2 = webview.asWebviewUri(
-    vscode.Uri.file(path.join(extensionPath, "images", "sheet_2.png"))
-  );
-  const sprite3 = webview.asWebviewUri(
-    vscode.Uri.file(path.join(extensionPath, "images", "sheet_3.png"))
-  );
-  return `
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-      <meta charset="UTF-8">
-      <title>Basketball Sprite</title>
-      <style>
-        body { background: #1e1e1e; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
-        canvas { border: 2px solid white; image-rendering: pixelated; margin-top: 20px; }
-        .info { margin-top: 10px; color: #fff; }
-      </style>
-    </head>
-    <body>
-      <h2>Sprite Animation Demo</h2>
-      <canvas id="spriteCanvas" width="256" height="400"></canvas>
-      <div class="info">Left/Right arrows: switch spritesheet. Space: animate. (Dribble/Shoot)</div>
-      <script>
-        const canvas = document.getElementById('spriteCanvas');
-        const ctx = canvas.getContext('2d');
-        const sheetSources = ['${sprite1}', '${sprite2}', '${sprite3}'];
-        let currentSheet = 0;
-        let frame = 0;
-        let animating = false;
-        let frameCount = 12; // 3x4 grid
-        // Default frame dimensions
-        let frameW = 256, frameH = 320;
-        // Custom frame height for third sheet
-        const frameHeights = [320, 320, 400];
+  const nonce = crypto.randomBytes(16).toString("base64");
+  const sheets = SHEETS.map((s) => ({
+    src: webview
+      .asWebviewUri(vscode.Uri.file(path.join(extensionPath, "images", s.file)))
+      .toString(),
+    cols: s.cols,
+    rows: s.rows,
+  }));
 
-        let sheetImg = new window.Image();
-        sheetImg.src = sheetSources[currentSheet];
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource}; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeExtension</title>
+  <style>
+    body { background: var(--vscode-editor-background, #1e1e1e); color: var(--vscode-foreground, #fff);
+           display: flex; flex-direction: column; align-items: center; justify-content: center;
+           min-height: 100vh; margin: 0; font-family: var(--vscode-font-family, sans-serif); }
+    canvas { border: 2px solid currentColor; image-rendering: pixelated; margin-top: 12px;
+             width: 256px; max-width: 90vw; height: auto; }
+    .info { margin-top: 10px; opacity: 0.8; text-align: center; max-width: 320px; }
+  </style>
+</head>
+<body>
+  <canvas id="spriteCanvas" width="256" height="341"></canvas>
+  <div class="info">Left/Right: switch sprite sheet · Space: animate.<br>Copy, paste, cut, undo, redo, open file and the terminal toggle also make him move.</div>
+  <script nonce="${nonce}">
+    const sheets = ${JSON.stringify(sheets)};
+    const canvas = document.getElementById('spriteCanvas');
+    const ctx = canvas.getContext('2d');
+    let current = 0;
+    let animating = false;
+    const img = new Image();
 
-        sheetImg.onload = () => drawFrame(0);
+    function frameSize() {
+      const s = sheets[current];
+      return { w: img.naturalWidth / s.cols, h: img.naturalHeight / s.rows };
+    }
 
-        function drawFrame(f) {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          let col = f % 4;
-          let row = Math.floor(f / 4);
-          let h = frameHeights[currentSheet];
-          ctx.drawImage(sheetImg, col * frameW, row * h, frameW, h, 0, 0, canvas.width, canvas.height);
+    function drawFrame(f) {
+      if (!img.complete || !img.naturalWidth) return;
+      const s = sheets[current];
+      const { w, h } = frameSize();
+      const col = f % s.cols;
+      const row = Math.floor(f / s.cols);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, col * w, row * h, w, h, 0, 0, canvas.width, canvas.height);
+    }
+
+    function loadSheet(i) {
+      current = (i + sheets.length) % sheets.length;
+      img.src = sheets[current].src;
+    }
+
+    img.onload = () => {
+      const { w, h } = frameSize();
+      canvas.width = Math.round(w);
+      canvas.height = Math.round(h);
+      ctx.imageSmoothingEnabled = false;
+      drawFrame(0);
+    };
+
+    function animate() {
+      if (animating) return;
+      animating = true;
+      const total = sheets[current].cols * sheets[current].rows;
+      let f = 0;
+      const timer = setInterval(() => {
+        drawFrame(f++);
+        if (f >= total) {
+          clearInterval(timer);
+          animating = false;
+          drawFrame(0);
         }
+      }, 100);
+    }
 
-        function animateAction() {
-          if (animating) return;
-          animating = true;
-          let f = 0;
-          const interval = setInterval(() => {
-            drawFrame(f);
-            f++;
-            if (f >= frameCount) {
-              clearInterval(interval);
-              animating = false;
-              drawFrame(0);
-            }
-          }, 100);
-        }
+    document.addEventListener('keydown', (e) => {
+      if (animating) return;
+      if (e.code === 'ArrowRight') loadSheet(current + 1);
+      else if (e.code === 'ArrowLeft') loadSheet(current - 1);
+      else if (e.code === 'Space' || e.code === 'Enter') animate();
+    });
 
-        document.addEventListener('keydown', (e) => {
-          if (e.code === 'ArrowRight') {
-            currentSheet = (currentSheet + 1) % sheetSources.length;
-            sheetImg.src = sheetSources[currentSheet];
-            frame = 0;
-            setTimeout(() => drawFrame(0), 50);
-          } else if (e.code === 'ArrowLeft') {
-            currentSheet = (currentSheet - 1 + sheetSources.length) % sheetSources.length;
-            sheetImg.src = sheetSources[currentSheet];
-            frame = 0;
-            setTimeout(() => drawFrame(0), 50);
-          } else if (e.code === 'Space' || e.code === 'Enter') {
-            animateAction();
-          }
-        });
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.command === 'triggerAnimation') animate();
+    });
 
-        // Handle messages from the extension
-        window.addEventListener('message', (event) => {
-          const message = event.data;
-          if (message.command === 'triggerAnimation') {
-            animateAction();
-          }
-        });
-      </script>
-    </body>
-    </html>
-  `;
+    loadSheet(0);
+  </script>
+</body>
+</html>`;
+}
+
+function showSprite(context) {
+  if (panel) {
+    panel.reveal(vscode.ViewColumn.Beside, true);
+    return;
+  }
+  panel = vscode.window.createWebviewPanel(
+    "leextension.sprite",
+    "LeExtension",
+    { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
+    {
+      enableScripts: true,
+      localResourceRoots: [vscode.Uri.file(path.join(context.extensionPath, "images"))],
+    }
+  );
+  panel.webview.html = getWebviewContent(panel.webview, context.extensionPath);
+  panel.onDidDispose(() => {
+    panel = undefined;
+  }, null, context.subscriptions);
+}
+
+function animateSprite() {
+  if (panel) {
+    // A hidden panel can't receive messages; ignore that instead of erroring.
+    Promise.resolve(panel.webview.postMessage({ command: "triggerAnimation" })).catch(() => {});
+  }
 }
 
 /**
  * @param {vscode.ExtensionContext} context
  */
-const path = require("path");
-let panel;
 function activate(context) {
-  let disposable = vscode.commands.registerCommand("leextension.showSprite", function () {
-    panel = vscode.window.createWebviewPanel(
-      "spriteAnimation",
-      "Sprite Animation",
-      vscode.ViewColumn.One,
-      {
-        enableScripts: true,
-        localResourceRoots: [vscode.Uri.file(path.join(context.extensionPath, "images"))],
-      }
+  context.subscriptions.push(
+    vscode.commands.registerCommand("leextension.showSprite", () => showSprite(context))
+  );
+
+  for (const [command, builtin] of Object.entries(TRIGGERS)) {
+    context.subscriptions.push(
+      vscode.commands.registerCommand(command, async () => {
+        // Always run the real action first so the shortcut keeps working
+        // even if the animation part fails.
+        try {
+          await vscode.commands.executeCommand(builtin);
+        } finally {
+          animateSprite();
+        }
+      })
     );
-    panel.webview.html = getWebviewContent(panel.webview, context.extensionPath);
-  });
-  context.subscriptions.push(disposable);
-
-  vscode.commands.registerCommand("leextension.triggerAnimationOne", async () => {
-    // Execute the default VS Code command to toggle the terminal
-    await vscode.commands.executeCommand("workbench.action.terminal.toggleTerminal");
-
-    // Send a message to the webview to trigger the animation
-    if (panel && panel.webview) {
-      panel.webview.postMessage({ command: "triggerAnimation" });
-    }
-  });
-  vscode.commands.registerCommand("leextension.triggerAnimationTwo", async () => {
-    // Execute the default VS Code command to toggle the terminal
-    await vscode.commands.executeCommand("editor.action.clipboardCopyAction");
-
-    // Send a message to the webview to trigger the animation
-    if (panel && panel.webview) {
-      panel.webview.postMessage({ command: "triggerAnimation" });
-    }
-  });
-  vscode.commands.registerCommand("leextension.triggerAnimationThree", async () => {
-    // Execute the default VS Code command to toggle the terminal
-    await vscode.commands.executeCommand("editor.action.clipboardPasteAction");
-
-    // Send a message to the webview to trigger the animation
-    if (panel && panel.webview) {
-      panel.webview.postMessage({ command: "triggerAnimation" });
-    }
-  });
-  vscode.commands.registerCommand("leextension.triggerAnimationFour", async () => {
-    // Execute the default VS Code command to toggle the terminal
-    await vscode.commands.executeCommand("editor.action.clipboardCutAction");
-
-    // Send a message to the webview to trigger the animation
-    if (panel && panel.webview) {
-      panel.webview.postMessage({ command: "triggerAnimation" });
-    }
-  });
-  vscode.commands.registerCommand("leextension.triggerAnimationFive", async () => {
-    // Execute the default VS Code command to toggle the terminal
-    await vscode.commands.executeCommand("workbench.action.files.openFile");
-
-    // Send a message to the webview to trigger the animation
-    if (panel && panel.webview) {
-      panel.webview.postMessage({ command: "triggerAnimation" });
-    }
-  })
-  vscode.commands.registerCommand("leextension.triggerAnimationSix", async () => {
-    // Execute the default VS Code command to toggle the terminal
-    await vscode.commands.executeCommand("undo");
-
-    // Send a message to the webview to trigger the animation
-    if (panel && panel.webview) {
-      panel.webview.postMessage({ command: "triggerAnimation" });
-    }
-  })
-  vscode.commands.registerCommand("leextension.triggerAnimationSeven", async () => {
-    // Execute the default VS Code command to toggle the terminal
-    await vscode.commands.executeCommand("redo");
-
-    // Send a message to the webview to trigger the animation
-    if (panel && panel.webview) {
-      panel.webview.postMessage({ command: "triggerAnimation" });
-    }
-  })
+  }
 }
 
-// This method is called when your extension is deactivated
 function deactivate() {}
 
 module.exports = {
   activate,
   deactivate,
+  // exported for tests
+  SHEETS,
+  TRIGGERS,
 };
