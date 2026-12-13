@@ -1,8 +1,29 @@
 {
   "name": "leextension",
   "displayName": "LeExtension",
-  "description": "",
-  "version": "0.0.1",
+  "description": "An 8-bit LeBron sprite buddy that dribbles, shoots and celebrates when you copy, paste, undo and more.",
+  "version": "0.0.2",
+  "publisher": "SahithBodla",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bodlasahith/LeExtension.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bodlasahith/LeExtension/issues"
+  },
+  "keywords": [
+    "pixel art",
+    "sprite",
+    "pet",
+    "basketball",
+    "fun"
+  ],
+  "galleryBanner": {
+    "color": "#552583",
+    "theme": "dark"
+  },
   "engines": {
     "vscode": "^1.100.0"
   },
@@ -10,94 +31,162 @@
     "Other"
   ],
   "activationEvents": [
-    "onCommand:leextension.showSprite"
+    "onCommand:leextension.showSprite",
+    "onCommand:leextension.triggerAnimationOne",
+    "onCommand:leextension.triggerAnimationTwo",
+    "onCommand:leextension.triggerAnimationThree",
+    "onCommand:leextension.triggerAnimationFour",
+    "onCommand:leextension.triggerAnimationFive",
+    "onCommand:leextension.triggerAnimationSix",
+    "onCommand:leextension.triggerAnimationSeven"
   ],
   "main": "./extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "leextension.helloWorld",
-        "title": "Hello World"
-      },
-      {
         "command": "leextension.showSprite",
-        "title": "Show Sprite Animation"
+        "title": "Show Sprite",
+        "category": "LeExtension"
       },
       {
-        "command": "leextension.triggerAnimation",
-        "title": "Trigger Animation and Toggle Terminal"
+        "command": "leextension.triggerAnimationOne",
+        "title": "Toggle Terminal (with animation)",
+        "category": "LeExtension"
+      },
+      {
+        "command": "leextension.triggerAnimationTwo",
+        "title": "Copy (with animation)",
+        "category": "LeExtension"
+      },
+      {
+        "command": "leextension.triggerAnimationThree",
+        "title": "Paste (with animation)",
+        "category": "LeExtension"
+      },
+      {
+        "command": "leextension.triggerAnimationFour",
+        "title": "Cut (with animation)",
+        "category": "LeExtension"
+      },
+      {
+        "command": "leextension.triggerAnimationFive",
+        "title": "Open File (with animation)",
+        "category": "LeExtension"
+      },
+      {
+        "command": "leextension.triggerAnimationSix",
+        "title": "Undo (with animation)",
+        "category": "LeExtension"
+      },
+      {
+        "command": "leextension.triggerAnimationSeven",
+        "title": "Redo (with animation)",
+        "category": "LeExtension"
       }
     ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "leextension.triggerAnimationOne",
+          "when": "false"
+        },
+        {
+          "command": "leextension.triggerAnimationTwo",
+          "when": "false"
+        },
+        {
+          "command": "leextension.triggerAnimationThree",
+          "when": "false"
+        },
+        {
+          "command": "leextension.triggerAnimationFour",
+          "when": "false"
+        },
+        {
+          "command": "leextension.triggerAnimationFive",
+          "when": "false"
+        },
+        {
+          "command": "leextension.triggerAnimationSix",
+          "when": "false"
+        },
+        {
+          "command": "leextension.triggerAnimationSeven",
+          "when": "false"
+        }
+      ]
+    },
     "keybindings": [
       {
-      "key": "ctrl+`",
-      "command": "leextension.triggerAnimationOne"
+        "key": "ctrl+`",
+        "command": "leextension.triggerAnimationOne"
       },
       {
-      "key": "cmd+c",
-      "command": "leextension.triggerAnimationTwo",
-      "when": "isMac"
+        "key": "cmd+c",
+        "command": "leextension.triggerAnimationTwo",
+        "when": "editorTextFocus && isMac"
       },
       {
-      "key": "ctrl+c",
-      "command": "leextension.triggerAnimationTwo",
-      "when": "!isMac"
+        "key": "ctrl+c",
+        "command": "leextension.triggerAnimationTwo",
+        "when": "editorTextFocus && !isMac"
       },
       {
-      "key": "cmd+v",
-      "command": "leextension.triggerAnimationThree",
-      "when": "isMac"
+        "key": "cmd+v",
+        "command": "leextension.triggerAnimationThree",
+        "when": "editorTextFocus && isMac"
       },
       {
-      "key": "ctrl+v",
-      "command": "leextension.triggerAnimationThree",
-      "when": "!isMac"
+        "key": "ctrl+v",
+        "command": "leextension.triggerAnimationThree",
+        "when": "editorTextFocus && !isMac"
       },
       {
-      "key": "cmd+x",
-      "command": "leextension.triggerAnimationFour",
-      "when": "isMac"
+        "key": "cmd+x",
+        "command": "leextension.triggerAnimationFour",
+        "when": "editorTextFocus && isMac"
       },
       {
-      "key": "ctrl+x",
-      "command": "leextension.triggerAnimationFour",
-      "when": "!isMac"
+        "key": "ctrl+x",
+        "command": "leextension.triggerAnimationFour",
+        "when": "editorTextFocus && !isMac"
       },
       {
-      "key": "cmd+o",
-      "command": "leextension.triggerAnimationFive",
-      "when": "isMac"
+        "key": "cmd+o",
+        "command": "leextension.triggerAnimationFive",
+        "when": "isMac"
       },
       {
-      "key": "ctrl+o",
-      "command": "leextension.triggerAnimationFive",
-      "when": "!isMac"
+        "key": "ctrl+o",
+        "command": "leextension.triggerAnimationFive",
+        "when": "!isMac"
       },
       {
-      "key": "cmd+z",
-      "command": "leextension.triggerAnimationSix",
-      "when": "isMac"
+        "key": "cmd+z",
+        "command": "leextension.triggerAnimationSix",
+        "when": "editorTextFocus && isMac"
       },
       {
-      "key": "ctrl+z",
-      "command": "leextension.triggerAnimationSix",
-      "when": "!isMac"
+        "key": "ctrl+z",
+        "command": "leextension.triggerAnimationSix",
+        "when": "editorTextFocus && !isMac"
       },
       {
-      "key": "cmd+shift+z",
-      "command": "leextension.triggerAnimationSeven",
-      "when": "isMac"
+        "key": "cmd+shift+z",
+        "command": "leextension.triggerAnimationSeven",
+        "when": "editorTextFocus && isMac"
       },
       {
-      "key": "ctrl+y",
-      "command": "leextension.triggerAnimationSeven",
-      "when": "!isMac"
+        "key": "ctrl+y",
+        "command": "leextension.triggerAnimationSeven",
+        "when": "editorTextFocus && !isMac"
       }
     ]
   },
   "scripts": {
     "lint": "eslint .",
-    "pretest": "npm run lint",
+    "check": "node test/manifest.check.js",
+    "pretest": "npm run lint && npm run check",
     "test": "vscode-test"
   },
   "devDependencies": {
